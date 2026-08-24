@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hamster :: portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #07110a;
+      --mask:       #112016;
+      --trace:      #c8860a;
+      --pad:        #d4a520;
+      --silk:       #e8ebe8;
+      --silk-dim:   #8fa88f;
+      --drill:      #030806;
+      --card-bg:    rgba(17, 32, 22, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle, rgba(50, 160, 80, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--silk);
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* ── PCB Title Block ─────────────────────────────────── */
+    .title-block {
+      border: 1.5px solid var(--silk);
+      padding: 1.4rem 1.8rem 1.2rem;
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    /* corner registration marks */
+    .title-block::before,
+    .title-block::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+    }
+    .title-block::before {
+      top: -8px; left: -8px;
+      border-top: 2px solid var(--trace);
+      border-left: 2px solid var(--trace);
+    }
+    .title-block::after {
+      bottom: -8px; right: -8px;
+      border-bottom: 2px solid var(--trace);
+      border-right: 2px solid var(--trace);
+    }
+
+    .board-name {
+      font-size: clamp(28px, 6vw, 52px);
+      color: var(--silk);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .board-name .accent { color: var(--trace); }
+
+    .tagline {
+      color: var(--silk-dim);
+      font-size: 17px;
+      letter-spacing: 2px;
+      margin-bottom: 0.8rem;
+    }
+
+    .board-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--trace);
+      letter-spacing: 1px;
+    }
+
+    /* ── Trace + section label ───────────────────────────── */
+    .trace-section {
+      display: flex;
+      align-items: center;
+      margin: 2rem 0 1rem;
+    }
+
+    .via {
+      flex-shrink: 0;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--pad);
+      position: relative;
+      box-shadow: 0 0 6px rgba(212, 165, 32, 0.35);
+    }
+    .via::after {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--drill);
+      position: absolute;
+      inset: 0; margin: auto;
+    }
+
+    .trace-line {
+      height: 2px;
+      background: var(--trace);
+      box-shadow: 0 0 4px rgba(200, 134, 10, 0.25);
+    }
+    .trace-line.short { flex: 0 0 18px; }
+    .trace-line.grow  { flex: 1; }
+
+    .section-chip {
+      flex-shrink: 0;
+      background: var(--trace);
+      color: #000;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── Bio ─────────────────────────────────────────────── */
+    .bio-row {
+      display: flex;
+      gap: 1rem;
+      align-items: baseline;
+      margin-bottom: 0.25rem;
+    }
+    .bio-ref {
+      flex-shrink: 0;
+      color: var(--trace);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .bio-text {
+      color: var(--silk-dim);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .bio-text a { color: var(--silk); text-decoration: none; }
+    .bio-text a:hover { color: var(--pad); }
+
+    /* ── Component grid ──────────────────────────────────── */
+    .component-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    /* card styled as IC/component footprint */
+    .component {
+      background: var(--card-bg);
+      border: 1px solid rgba(232, 235, 232, 0.3);
+      padding: 0.85rem 1rem 0.75rem;
+      position: relative;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .component:hover {
+      border-color: var(--pad);
+      box-shadow: 0 0 14px rgba(212, 165, 32, 0.18);
+      background: rgba(22, 45, 28, 0.7);
+    }
+
+    /* reference designator floating in top border */
+    .ref-des {
+      position: absolute;
+      top: -0.6rem;
+      left: 0.7rem;
+      background: var(--bg);
+      padding: 0 5px;
+      font-size: 11px;
+      color: var(--silk-dim);
+      letter-spacing: 1px;
+    }
+
+    /* pad on top-right corner */
+    .component::before {
+      content: '';
+      position: absolute;
+      top: -4px; right: 14px;
+      width: 8px; height: 8px;
+      background: var(--pad);
+      box-shadow: 0 0 4px rgba(212, 165, 32, 0.4);
+    }
+
+    .comp-link {
+      display: block;
+      color: var(--silk);
+      text-decoration: none;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.3rem;
+    }
+    .comp-link::before {
+      content: '◈ ';
+      color: var(--trace);
+      font-size: 13px;
+    }
+    .comp-link:hover { color: var(--pad); }
+    .comp-link.external::after {
+      content: ' ↗';
+      font-size: 12px;
+      color: var(--silk-dim);
+    }
+
+    .comp-desc {
+      color: var(--silk-dim);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .comp-role {
+      color: var(--trace);
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-top: 0.3rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      margin-top: 3rem;
+      border: 1px solid var(--mask);
+      border-top: 2px solid var(--trace);
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 2rem;
+      font-size: 12px;
+      color: var(--silk-dim);
+      letter-spacing: 1px;
+    }
+
+    footer .label { color: var(--trace); margin-right: 4px; }
+    footer a { color: var(--silk-dim); text-decoration: none; }
+    footer a:hover { color: var(--pad); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- PCB Title Block -->
+  <header>
+    <div class="title-block">
+      <div class="board-name">HAM<span class="accent">STER</span></div>
+      <div class="tagline">maker // badge designer // hacker</div>
+      <div class="board-meta">
+        <span>BOARD: portfolio-v1.0</span>
+        <span>LAYER: F.Cu</span>
+        <span>UNITS: mm</span>
+        <span>DESIGNER: hamster</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bio -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">INFO</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+
+  <div class="bio-row">
+    <div class="bio-ref">// DESC</div>
+    <p class="bio-text">
+      Hardware hacker and badge designer building electronic badges for DEF CON and hacker cons.
+      Firmware, PCB design, and embedded software — and occasionally giving talks about it
+      at <a href="https://dc801.org">DC801</a> and <a href="https://saintcon.org">SAINTCON</a>.
+    </p>
+  </div>
+
+  <!-- TALKS -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">J1 — TALKS &amp; PRESENTATIONS</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component">
+      <div class="ref-des">J1</div>
+      <a class="comp-link" href="https://github.com/hamster/classroom">classroom</a>
+      <div class="comp-desc">Slides and materials from conference talks at DC801, SAINTCON, and beyond.</div>
+    </div>
+  </div>
+
+  <!-- SAINTCON -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">CN1 — SAINTCON</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component">
+      <div class="ref-des">CN1</div>
+      <a class="comp-link" href="https://github.com/hamster/saintcon">saintcon</a>
+      <div class="comp-desc">SAINTCON conference projects and materials.</div>
+    </div>
+    <div class="component">
+      <div class="ref-des">CN2</div>
+      <a class="comp-link" href="https://github.com/hamster/minibadge">minibadge</a>
+      <div class="comp-desc">SAINTCON minibadge platform — hardware and firmware.</div>
+    </div>
+  </div>
+
+  <!-- DCZIA BADGES -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">U1 — DCZIA BADGES</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component"><div class="ref-des">U1</div><a class="comp-link" href="https://github.com/hamster/defcon32-badge">defcon32-badge</a><div class="comp-desc">DCZia badge for DEF CON 32.</div></div>
+    <div class="component"><div class="ref-des">U2</div><a class="comp-link" href="https://github.com/hamster/dczia_dc31">dczia_dc31</a><div class="comp-desc">DCZia badge for DEF CON 31.</div></div>
+    <div class="component"><div class="ref-des">U3</div><a class="comp-link" href="https://github.com/hamster/Defcon27-Badge">Defcon27-Badge</a><div class="comp-desc">DCZia badge for DEF CON 27.</div></div>
+    <div class="component"><div class="ref-des">U4</div><a class="comp-link" href="https://github.com/hamster/Defcon26-Badge">Defcon26-Badge</a><div class="comp-desc">DCZia badge for DEF CON 26.</div></div>
+    <div class="component"><div class="ref-des">U5</div><a class="comp-link" href="https://github.com/hamster/mk9-badge">mk9-badge</a><div class="comp-desc">MK9 badge design.</div></div>
+    <div class="component"><div class="ref-des">U6</div><a class="comp-link" href="https://github.com/hamster/zippy-badge">zippy-badge</a><div class="comp-desc">Zippy badge.</div></div>
+    <div class="component"><div class="ref-des">U7</div><a class="comp-link" href="https://github.com/hamster/thirtyinone">thirtyinone</a><div class="comp-desc">Thirty-in-one badge project.</div></div>
+    <div class="component"><div class="ref-des">U8</div><a class="comp-link" href="https://github.com/hamster/badges">badges</a><div class="comp-desc">Badge collection and shared resources.</div></div>
+  </div>
+
+  <!-- DC801 BADGES -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">U9 — DC801 BADGES</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component"><div class="ref-des">U9</div><a class="comp-link external" href="https://github.com/DC801/BM-Badge">BM-Badge</a><div class="comp-desc">DC801 Black Mage badge.</div><div class="comp-role">// contributor</div></div>
+    <div class="component"><div class="ref-des">U10</div><a class="comp-link external" href="https://github.com/DC801/DC27PartyBadge">DC27PartyBadge</a><div class="comp-desc">DC801 DEF CON 27 party badge.</div><div class="comp-role">// contributor</div></div>
+    <div class="component"><div class="ref-des">U11</div><a class="comp-link" href="https://github.com/hamster/dc26partybadge">dc26partybadge</a><div class="comp-desc">DC801 DEF CON 26 party badge.</div><div class="comp-role">// designer</div></div>
+    <div class="component"><div class="ref-des">U12</div><a class="comp-link" href="https://github.com/hamster/dc25partybadge">dc25partybadge</a><div class="comp-desc">DC801 DEF CON 25 party badge.</div><div class="comp-role">// firmware</div></div>
+    <div class="component"><div class="ref-des">U13</div><a class="comp-link" href="https://github.com/hamster/dc24partybadge">dc24partybadge</a><div class="comp-desc">DC801 DEF CON 24 party badge.</div><div class="comp-role">// firmware</div></div>
+    <div class="component"><div class="ref-des">U14</div><a class="comp-link" href="https://github.com/hamster/defcon23">defcon23</a><div class="comp-desc">DC801 DEF CON 23 badge.</div><div class="comp-role">// firmware</div></div>
+    <div class="component"><div class="ref-des">U15</div><a class="comp-link" href="https://github.com/hamster/dc22-dc801-party-badge">dc22-dc801-party-badge</a><div class="comp-desc">DC801 DEF CON 22 party badge.</div><div class="comp-role">// firmware</div></div>
+  </div>
+
+  <!-- BADGE ADDONS -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">MOD1 — BADGE ADDONS</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component"><div class="ref-des">MOD1</div><a class="comp-link" href="https://github.com/hamster/tubecube">tubecube</a><div class="comp-desc">Tube cube minibadge.</div></div>
+    <div class="component"><div class="ref-des">MOD2</div><a class="comp-link" href="https://github.com/hamster/twinkletwinkie">twinkletwinkie</a><div class="comp-desc">Twinkle twinkle SAO.</div></div>
+    <div class="component"><div class="ref-des">MOD3</div><a class="comp-link" href="https://github.com/hamster/buzzybee">buzzybee</a><div class="comp-desc">Buzzy bee SAO.</div></div>
+    <div class="component"><div class="ref-des">MOD4</div><a class="comp-link" href="https://github.com/hamster/spacekitty">spacekitty</a><div class="comp-desc">Space kitty SAO.</div></div>
+    <div class="component"><div class="ref-des">MOD5</div><a class="comp-link" href="https://github.com/hamster/trevorforget">trevorforget</a><div class="comp-desc">Trevor forget pin.</div></div>
+    <div class="component"><div class="ref-des">MOD6</div><a class="comp-link" href="https://github.com/hamster/dc801-saintcon2017-minibadge">dc801-saintcon2017-minibadge</a><div class="comp-desc">DC801 minibadge.</div></div>
+  </div>
+
+  <!-- OTHER PROJECTS -->
+  <div class="trace-section">
+    <div class="via"></div>
+    <div class="trace-line short"></div>
+    <div class="section-chip">Q1 — OTHER PROJECTS</div>
+    <div class="trace-line grow"></div>
+    <div class="via"></div>
+  </div>
+  <div class="component-grid">
+    <div class="component"><div class="ref-des">Q1</div><a class="comp-link" href="https://github.com/hamster/t-962-improvements">t-962-improvements</a><div class="comp-desc">Firmware and hardware improvements for the T-962 reflow oven.</div></div>
+    <div class="component"><div class="ref-des">Q2</div><a class="comp-link" href="https://github.com/hamster/hrm-fan">hrm-fan</a><div class="comp-desc">Heart rate monitor fan controller.</div></div>
+    <div class="component"><div class="ref-des">Q3</div><a class="comp-link" href="https://github.com/hamster/chicken-control">chicken-control</a><div class="comp-desc">Automated chicken coop controller.</div></div>
+    <div class="component"><div class="ref-des">Q4</div><a class="comp-link" href="https://github.com/hamster/UMR-logger">UMR-logger</a><div class="comp-desc">UMR data logger.</div></div>
+    <div class="component"><div class="ref-des">Q5</div><a class="comp-link" href="https://github.com/hamster/AMI">AMI</a><div class="comp-desc">AMI project.</div></div>
+  </div>
+
+  <!-- Footer: PCB title block style -->
+  <footer>
+    <span><span class="label">SRC:</span><a href="https://github.com/hamster">github.com/hamster</a></span>
+    <span><span class="label">BOARD:</span>portfolio-v1.0</span>
+    <span><span class="label">LAYER:</span>F.Cu</span>
+    <span><span class="label">APPROVED:</span>hamster</span>
+  </footer>
+
+</div>
+</body>
+</html>
